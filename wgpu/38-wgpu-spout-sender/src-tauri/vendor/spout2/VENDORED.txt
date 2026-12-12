@@ -1,0 +1,5 @@
+Spout2 source subset used by the SpoutDX bridge (native/spout_bridge/CMakeLists.txt).
+Source: https://github.com/leadedge/Spout2 (SPOUTSDK/SpoutGL and SPOUTSDK/SpoutDirectX/SpoutDX).
+Licence: BSD 2-Clause, Lynn Jarvis; the notice is in each source file header and in LICENSE
+(LICENSE added 2026-12-12 from the Spout2 repository; the source files are unchanged).
+Apps that ship a binary built from these files must reproduce the notice in their documentation.

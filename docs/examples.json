@@ -494,25 +494,6 @@
       "validation_document": null
     },
     {
-      "number": "25",
-      "id": "25-wgpu-ultra-resolution-export",
-      "path": "v1/25-wgpu-ultra-resolution-export",
-      "collection": "v1",
-      "tauri_major": 2,
-      "title": "Ultra-Resolution Export",
-      "summary": "A standalone Tauri 2 + wgpu example for rendering resolution-independent GPU artwork and exporting it as tiled 4K, 6K, 8K, or square PNG files.",
-      "family": "export",
-      "topology": "native-window",
-      "status": "documented-current",
-      "platforms": [
-        "macOS",
-        "Windows",
-        "Linux"
-      ],
-      "documentation": "v1/25-wgpu-ultra-resolution-export/README.md",
-      "validation_document": null
-    },
-    {
       "number": "00",
       "id": "00-p5-tauri-v2-single-template",
       "path": "v2/00-p5-tauri-v2-single-template",

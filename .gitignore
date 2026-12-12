@@ -1,0 +1,11 @@
+# macOS folder settings
+.DS_Store
+# Dependencies and build output
+node_modules/
+target/
+dist/
+# Tauri regenerates per-platform schemas on every build
+**/src-tauri/gen/schemas/linux-schema.json
+**/src-tauri/gen/schemas/windows-schema.json
+# scripts/check_builds.py build cache
+target-check/

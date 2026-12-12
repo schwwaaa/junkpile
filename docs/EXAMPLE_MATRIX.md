@@ -45,7 +45,6 @@ This matrix is generated from the project directories in the current repository.
 | 22 | [`22-tauri-v1-image-sequence-player`](../v1/22-tauri-v1-image-sequence-player/README.md) | 1 | image | two-window | documented-current |
 | 23 | [`23-tauri-v1-audio-file-fft-visualizer`](../v1/23-tauri-v1-audio-file-fft-visualizer/README.md) | 1 | audio | single-window | documented-current |
 | 24 | [`24-tauri-v1-keyframe-automation`](../v1/24-tauri-v1-keyframe-automation/README.md) | 1 | automation | single-window | documented-current |
-| 25 | [`25-wgpu-ultra-resolution-export`](../v1/25-wgpu-ultra-resolution-export/README.md) | 2 | export | native-window | documented-current |
 
 ## Tauri v2 WebView
 

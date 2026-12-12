@@ -1,0 +1,3 @@
+Syphon.framework: prebuilt Syphon Framework (bundle version 5) from https://github.com/Syphon/Syphon-Framework
+Licence: BSD 3-Clause, Copyright 2010 bangnoise (Tom Butterworth) & vade (Anton Marini); full text in Syphon-LICENSE.txt.
+Apps that ship this framework must include that notice in their documentation or About box.

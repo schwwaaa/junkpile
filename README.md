@@ -59,11 +59,14 @@ junkpile/
 ├── README.md           Repository entry point
 ├── assets/             Website identity, CSS, JavaScript, icons
 ├── docs/               Technical reference and example database
-├── scripts/            Documentation/audit tooling
+├── scripts/            Documentation, audit and build-check tooling
+├── THIRD_PARTY.md      Included SDKs and libraries, and their licences
 ├── v1/                 Tauri v1 WebView projects
 ├── v2/                 Tauri v2 WebView projects
 └── wgpu/               Native Rust/wgpu projects
 ```
+
+**Numbering notes.** Numbers are stable once published, so gaps and repeats are kept rather than renumbered: `wgpu/29` is intentionally absent (quarantined; later projects refer to it), and `wgpu/19-wgpu-gesture-field-wgsl-keyword-fix` is a historical repair copy of `wgpu/19-wgpu-gesture-field`, left out of the catalog. Ultra-Resolution Export is `wgpu/25`; an old copy that sat in `v1/` was removed. See [`docs/EXAMPLE_MATRIX.md`](docs/EXAMPLE_MATRIX.md).
 
 The collections are not required to evolve at the same rate. The WebView tracks emphasize approachable creative coding and browser media. The native wgpu track explores lower-level GPU ownership, media, recording, interop, and runtime infrastructure. External transports such as NDI, Syphon, Spout, and FFmpeg should be understood as application I/O integrations rather than capabilities owned by wgpu itself.
 
@@ -178,6 +181,17 @@ The website and Markdown docs are generated from the repository as it exists, no
 
 When a project is experimental or unresolved, the documentation should say so explicitly. A source tree, static audit, successful compile, and runtime validation are different evidence levels.
 
+## Checking that the examples build
+
+`scripts/audit_examples.py` checks every project's structure without compiling. `scripts/check_builds.py` compiles them (`cargo check`), one track at a time, sharing one build cache so the large dependencies build only once:
+
+```bash
+python3 scripts/check_builds.py --track wgpu
+python3 scripts/check_builds.py --track v2 --only 12-tauri-v2-video-texture-player
+```
+
+GitHub Actions runs the audit and compiles the projects a change touched on every push, and compiles every project (plus the Syphon and Spout feature builds) every Monday and on demand. Tauri v1 projects are compiled on macOS, because current Ubuntu no longer ships the WebKitGTK version Tauri v1 needs.
+
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE). Some examples include third-party software (p5.js, Syphon, Spout2) or depend on SDKs you install yourself (NDI, FFmpeg); their licences and what they require are in [`THIRD_PARTY.md`](THIRD_PARTY.md).

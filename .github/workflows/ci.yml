@@ -1,0 +1,98 @@
+# Keeps the examples working as dependencies move.
+#
+# - Every push and pull request: the catalog audit (structure, versions, entry
+#   points, JavaScript syntax), and a compile check of just the projects the
+#   change touched.
+# - Every Monday, and on demand (Actions tab → CI → Run workflow): every project
+#   in every track is compiled, plus the Syphon (macOS) and Spout (Windows)
+#   feature builds.
+#
+# Compile checks use scripts/check_builds.py; run it locally the same way.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 scripts/audit_examples.py
+
+  changed:
+    # Compile only the projects a push or PR touched.
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Projects touched
+        id: touched
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then base="HEAD~1"; fi
+          git diff --name-only "$base" HEAD | grep -E '^(v2|wgpu)/[^/]+/' | cut -d/ -f1,2 | sort -u > touched.txt || true
+          cat touched.txt
+          echo "count=$(wc -l < touched.txt)" >> "$GITHUB_OUTPUT"
+      - name: System packages (Tauri 2)
+        if: steps.touched.outputs.count != '0'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
+      - name: Compile touched projects
+        if: steps.touched.outputs.count != '0'
+        run: |
+          for track in v2 wgpu; do
+            args=$(grep "^$track/" touched.txt | sed "s#^$track/#--only #" | tr '\n' ' ')
+            [ -n "$args" ] && python3 scripts/check_builds.py --track $track $args
+          done
+
+  all-v2-wgpu:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [v2, wgpu]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev
+      - run: python3 scripts/check_builds.py --track ${{ matrix.track }}
+
+  all-v1:
+    # Tauri v1 needs WebKitGTK 4.0, which current Ubuntu no longer ships; on macOS it needs nothing extra.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_builds.py --track v1
+
+  syphon:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: wgpu/37 with the Syphon feature
+        working-directory: wgpu/37-wgpu-syphon-sender/src-tauri
+        run: cargo check --locked --features syphon
+
+  spout:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: wgpu/38 with the Spout feature (builds the C++ SpoutDX bridge)
+        working-directory: wgpu/38-wgpu-spout-sender/src-tauri
+        run: cargo check --locked --features spout

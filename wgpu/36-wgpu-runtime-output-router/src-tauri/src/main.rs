@@ -46,9 +46,16 @@ fn prepare_route(
     let window = app
         .get_window("renderer")
         .ok_or_else(|| "renderer window is not available".to_string())?;
-    window
-        .set_visible(profile.preview.enabled)
-        .map_err(|error| format!("could not update preview visibility: {error}"))?;
+    // tauri::Window has show()/hide(), not set_visible() (same fix as Example 39).
+    if profile.preview.enabled {
+        window
+            .show()
+            .map_err(|error| format!("could not show preview window: {error}"))?;
+    } else {
+        window
+            .hide()
+            .map_err(|error| format!("could not hide preview window: {error}"))?;
+    }
     Ok(())
 }
 
@@ -271,7 +278,7 @@ fn show_renderer_window(app: tauri::AppHandle) -> Result<(), String> {
     let window = app
         .get_window("renderer")
         .ok_or_else(|| "renderer window is not available".to_string())?;
-    window.set_visible(true).map_err(|error| error.to_string())?;
+    window.show().map_err(|error| error.to_string())?;
     window.set_focus().map_err(|error| error.to_string())
 }
 
